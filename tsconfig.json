@@ -1,0 +1,23 @@
+{
+  "compilerOptions": {
+    "target": "es6",
+    "useDefineForClassFields": true,
+    "module": "esnext",
+    "moduleResolution": "node",
+    "strict": true,
+    "jsx": "preserve",
+    "sourceMap": true,
+    "resolveJsonModule": true,
+    "isolatedModules": true,
+    "esModuleInterop": true,
+    "declaration":true,
+    "lib": ["es6", "dom","ES2017"],
+    "skipLibCheck": true,
+    // "baseUrl": "./",
+    // "paths": {
+    //   "@/*":["src/*"],
+    //   "#/*":["types/*"],
+    // }
+  },
+  // "include": ["src/env.d.ts","src/**/*.js","src/**/*.ts", "src/**/*.d.ts", "src/**/*.tsx", "src/**/*.vue"],
+}

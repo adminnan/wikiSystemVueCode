@@ -1,0 +1,11 @@
+declare module "bcryptjs";
+declare module "qrcodejs2";
+declare module "jquery";
+// declare module "axios";
+declare module "echarts";
+declare module "jsmind";
+declare module "v-org-tree";
+// declare module "element-plus";
+declare module "canvas2image";
+declare module "d3";
+// declare module "ant-design-vue";
