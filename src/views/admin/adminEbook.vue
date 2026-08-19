@@ -18,28 +18,39 @@
             size="large">新增</a-button>
           </a-form-item>
         </a-form>
+        <!--  :columns="columns" -->
       <a-table
-        :columns="columns"
+       
         :row-key="rowKeyFun"
         :data-source="ebooks"
         :pagination="false"
         :loading="loading"
         @change="handleTableChange"
       >
-        <!-- <template #cover="{ text: cover }">
+      <a-table-column key="cover" title="Tags" data-index="cover">
+        <template #default="{ text: cover }">
           <a-image v-if="cover" :src="headImg(cover)" alt="avatar"></a-image>
         </template>
-        <template #category="{  record }">
+      </a-table-column>
+      <a-table-column key="name" title="分类1" data-index="name">
+      </a-table-column>
+      <a-table-column key="category1Id" title="分类1" data-index="category1Id">
+      </a-table-column>
+      <a-table-column key="category2Id" title="分类2" data-index="category2Id">
+      </a-table-column>
+      <a-table-column key="docCount" title="文档数" data-index="docCount">
+      </a-table-column>
+      <a-table-column key="viewCount" title="阅读数" data-index="viewCount">
+      </a-table-column>
+      <a-table-column key="voteCount" title="点赞数" data-index="voteCount">
+      </a-table-column>
+        <!-- <template #category="{  record }">
           <span>{{ getCategoryName(record.category1Id) }} / {{ getCategoryName(record.category2Id) }}</span>
         </template> -->
         
         <!-- record -->
-        <template #bodyCell="{ column,record  }">
-          <template v-if="column.key=='name'">
-            <!-- <a-image v-if="record.cover" :src="headImg2(record.cover)" alt="avatar"></a-image> -->
-            <span>1111</span>
-          </template>
-          <template  v-else-if="column.key == 'action'">
+        <a-table-column key="action" title="Action">
+          <template #default="{record}">
             <a-space size="small">
               <a-button type="primary" @click="edit(record)">
                   编辑
@@ -60,7 +71,35 @@
               </a-popconfirm>
             </a-space>
           </template>
-        </template>
+      </a-table-column>
+                  <!-- <a-image v-if="record.cover" :src="headImg2(record.cover)" alt="avatar"></a-image> -->
+              <!-- <a-button type="primary" danger @click="handleDelete(record.id)">
+                删除
+              </a-button> -->
+                  <!-- <template #bodyCell="{ column,record  }">
+          <template v-if="column.key=='name'">
+
+            <span>1111</span>
+          </template>
+          <template  v-else-if="column.key == 'action'">
+            <a-space size="small">
+              <a-button type="primary" @click="edit(record)">
+                  编辑
+              </a-button>
+                <a-popconfirm
+                title="您确认删除这条数据吗?"
+                ok-text="确认"
+                cancel-text="取消"
+                @confirm="confirmDeleteEbook($event,record.id)"
+                @cancel="cancelDeleteEbook"
+              >
+              <a-button type="primary" danger>
+                删除
+              </a-button>
+              </a-popconfirm>
+            </a-space>
+          </template>
+        </template> -->
       </a-table>
       <a-pagination v-model:current="TabCurrent" v-model:page-size="TabPageSize"
          :total="TabTotal" show-less-items @showSizeChange="onShowSizeChange"
@@ -98,18 +137,11 @@
       <a-form-item label="名称">
         <a-input v-model:value="ebook.name" />
       </a-form-item>
-      <!-- <a-form-item label="分类">
-        <a-cascader
-          v-model:value="categoryIds"
-          :field-names="{ label: 'name', value: 'id', children: 'children' }"
-          :options="level1"
-        />
-      </a-form-item> -->
-      <a-form-item label="分类一">
-        <a-input v-model:value="ebook.category1Id"></a-input>
-      </a-form-item>
-      <a-form-item label="分类二">
-        <a-input v-model:value="ebook.category2Id"></a-input>
+      <a-form-item label="分类">
+        <a-cascader 
+        v-model:value="categoryIds" :options="level1" placeholder="Please select"
+        :field-names="{label:'name',value:'id',children:'children'}"
+         />
       </a-form-item>
       <a-form-item label="描述">
         <a-input v-model:value="ebook.description" type="textarea" />
@@ -122,6 +154,8 @@ import { onMounted, ref } from 'vue';
 import { StarOutlined, LikeOutlined, MessageOutlined } from '@ant-design/icons-vue';
 import axios from 'axios';
 import { message } from 'ant-design-vue';
+import http from '../../request/http';
+import { array2tree } from '../../utils/Tool';
 
 const selectedKeys1 = ref<string[]>(['2']);
 const selectedKeys2 = ref<string[]>(['1']);
@@ -131,6 +165,7 @@ const ebooks=ref<Array<any>>([]);
 const columns = [
         {
           title: '封面',
+          key:'cover',
           dataIndex: 'cover'
         },
         {
@@ -272,9 +307,10 @@ const handleModalOk = () => {
         modalLoading.value = true;
         ebook.value.category1Id = categoryIds.value[0];
         ebook.value.category2Id = categoryIds.value[1];
-        axios.post("/ebook/save", ebook.value).then((response) => {
+        http.httpPost("/ebook/save", ebook.value).then((response:any) => {
           modalLoading.value = false;
-          const data = response.data; // data = commonResp
+          // data = commonResp
+          const data = response.data; 
           if (data.success) {
             modalVisible.value = false;
 
@@ -358,13 +394,47 @@ const handleQuery = (params: any) => {
         loading.value = true;
         // 如果不清空现有数据，则编辑保存重新加载数据后，再点编辑，则列表显示的还是编辑前的数据
         ebooks.value = [];
-        axios.get("/ebook/list", {
+        http.httpGet("/ebook/list", {
           params: {
             pageNum: params.page,
             pageSize: params.size,
             name: params.name
           }
-        }).then((response) => {
+        }).then((response:any) => {
+          console.log(response);
+          loading.value = false;
+          const data = response.data;
+          if (response.success) {
+            // ebooks.value = data.content.list;
+
+            // // 重置分页按钮
+            pagination.value.current = response.content.iPage.current;
+            pagination.value.total = response.content.iPage.total;
+            ebooks.value=response.content.iPage.records;
+            TabCurrent.value= response.content.iPage.current;
+            TabPageSize.value=response.content.iPage.size;
+            TabTotal.value= response.content.iPage.total;
+          } else {
+            message.error(data.message);
+          }
+        });
+};
+
+
+      /**
+       * 数据查询
+       **/
+const handleQuery2 = (params: any) => {
+        loading.value = true;
+        // 如果不清空现有数据，则编辑保存重新加载数据后，再点编辑，则列表显示的还是编辑前的数据
+        ebooks.value = [];
+        http.httpGet("/ebook/selectByName", {
+          params: {
+            pageNum: params.page,
+            pageSize: params.size,
+            name: params.name
+          }
+        }).then((response:any) => {
           console.log(response);
           loading.value = false;
           const data = response.data;
@@ -388,32 +458,30 @@ const handleQuery = (params: any) => {
       /**
        * 数据查询
        **/
-const handleQuery2 = (params: any) => {
+const getCategoryList = () => {
         loading.value = true;
         // 如果不清空现有数据，则编辑保存重新加载数据后，再点编辑，则列表显示的还是编辑前的数据
-        ebooks.value = [];
-        axios.get("/ebook/selectByName", {
-          params: {
-            pageNum: params.page,
-            pageSize: params.size,
-            name: params.name
-          }
-        }).then((response) => {
+        // categorys.value = [];
+        http.httpGet("/category/all").then((response:any) => {
           console.log(response);
           loading.value = false;
-          const data = response.data;
-          if (data.success) {
-            // ebooks.value = data.content.list;
+          // const data = response.data;
+          console.log(response);
+          if (response.success) {
+            // categorys.value = data.content.list;
 
             // // 重置分页按钮
-            pagination.value.current = data.content.iPage.current;
-            pagination.value.total = data.content.iPage.total;
-            ebooks.value=data.content.iPage.records;
-            TabCurrent.value= data.content.iPage.current;
-            TabPageSize.value=data.content.iPage.size;
-            TabTotal.value= data.content.iPage.total;
+            // pagination.value.current = response.content.iPage.current;
+            // pagination.value.total = response.content.iPage.total;
+            const treeData=array2tree(response.content,0);
+            console.log(treeData);
+            // categorys.value=response.content;
+            level1.value=treeData;
+            // TabCurrent.value= response.content.iPage.current;
+            // TabPageSize.value=response.content.iPage.size;
+            // TabTotal.value= response.content.iPage.total;
           } else {
-            message.error(data.message);
+            message.error(response.message);
           }
         });
 };
@@ -465,8 +533,9 @@ const headImg2=async (src:string)=>{
   const data=await res.json();
   return data.imageUrl;
 }
-onMounted(()=>{
+onMounted(async ()=>{
   // handleQueryCategory();
-  handleQuery({page:1,size:10,name:''});
+  await handleQuery({page:1,size:10,name:''});
+  await getCategoryList();
 });
 </script>
